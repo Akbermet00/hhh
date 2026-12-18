@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Гардероб — личный стилист</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+
+<div id="auth" class="auth hide">
+  <p class="eyebrow">Личный стилист</p>
+  <h1 class="wordmark">Гардероб</h1>
+  <p class="lede">Загрузите вещи. Получите образы, тренды сезона и список того, чего вам действительно не хватает.</p>
+  <div id="authInfo" role="status"></div>
+  <div class="notice hide" id="verifyNotice">
+    <h2>Проверьте почту</h2>
+    <p class="lede" id="verifyText"></p>
+    <div class="err" id="verifyErr" role="alert"></div>
+    <button class="btn" id="resend" type="button">Отправить письмо ещё раз</button>
+    <button class="link" id="backToLogin" type="button">Вернуться ко входу</button>
+  </div>
+  <form class="notice hide" id="twofaBox" autocomplete="off">
+    <h2>Код подтверждения</h2>
+    <p class="lede">Введите 6-значный код из приложения-аутентификатора. Если телефона нет под рукой, введите резервный код вида abcde-fghij.</p>
+    <label>Код<input id="twofaCode" inputmode="text" autocomplete="one-time-code" maxlength="12" required></label>
+    <div class="err" id="twofaErr" role="alert"></div>
+    <button class="btn" id="twofaSubmit" type="submit">Войти</button>
+    <button class="link" id="twofaBack" type="button">Назад</button>
+  </form>
+  <form id="authForm">
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <label>Пароль<input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+    <fieldset class="gender hide" id="genderField"><legend>Пол</legend>
+      <label class="radio"><input type="radio" name="gender" value="female"><span>Женский</span></label>
+      <label class="radio"><input type="radio" name="gender" value="male"><span>Мужской</span></label>
+    </fieldset>
+    <div class="err" id="authErr" role="alert"></div>
+    <button class="btn" id="authSubmit" type="submit">Войти</button>
+    <button class="link" type="button" id="authSwitch">Нет аккаунта? Регистрация</button>
+  </form>
+</div>
+
+<main id="app" class="hide">
+<header class="top">
+  <h1 class="wordmark sm">Гардероб</h1>
+  <div class="acct"><span id="who"></span><button class="link" id="chGender"></button><button class="link" id="logout">Выйти</button></div>
+</header>
+<section id="gate" class="hide">
+  <h2>Для кого подбирать одежду?</h2>
+  <p class="lede">Пол нужен, чтобы стилист предлагал подходящие вещи и вёл на нужные разделы сайтов брендов. Позже его можно сменить.</p>
+  <div class="chips"><button class="chip" data-g="female">Женский</button><button class="chip" data-g="male">Мужской</button></div>
+  <div class="err" id="gateErr" role="alert"></div>
+</section>
+<nav class="tabs" role="tablist" id="mainTabs">
+  <button data-t="w" class="on"><i>01</i>Гардероб</button>
+  <button data-t="o"><i>02</i>Образы</button>
+  <button data-t="s"><i>03</i>Оценка фото</button>
+  <button data-t="t"><i>04</i>Тренды</button>
+  <button data-t="b"><i>05</i>Что купить</button>
+  <button data-t="p"><i>06</i>Профиль</button>
+</nav>
+
+<section id="w">
+  <h2>Ваши вещи</h2>
+  <h3 class="grp" id="formTitle">Новая вещь</h3>
+  <div class="form">
+    <div class="drop">
+      <label class="file"><span>Выбрать или снять фото</span><input type="file" id="file" accept="image/*" capture="environment"></label>
+      <img id="preview" class="preview hide" alt="Выбранное фото">
+    </div>
+    <div class="fields">
+      <button class="btn ghost" id="detect" type="button">Определить по фото</button>
+      <label>Название<input id="name" placeholder="например, льняная рубашка"></label>
+      <label>Категория<select id="cat"><option value="top">Верх</option><option value="bottom">Низ</option><option value="shoes">Обувь</option><option value="outer">Верхняя одежда</option></select></label>
+      <label>Цвет<input id="col"></label>
+      <label>Стиль, материал, сезон<input id="sty"></label>
+      <button class="btn" id="add" type="button">Добавить в гардероб</button>
+      <button class="link hide" id="cancelEdit" type="button">Отменить изменения</button>
+    </div>
+  </div>
+  <div class="err" id="addErr" role="alert"></div>
+  <div class="items" id="list"></div>
+</section>
+
+<section id="o" class="hide">
+  <h2>Образы из ваших вещей</h2>
+  <div class="inline">
+    <label>Повод<input id="occasion" placeholder="работа, свидание, прогулка"></label>
+    <label>Погода<input id="weather" placeholder="+5, дождь"></label>
+    <button class="btn" id="gen">Подобрать</button>
+  </div>
+  <div class="err" id="genErr" role="alert"></div><div id="out"></div>
+</section>
+
+<section id="s" class="hide">
+  <h2>Оценка образа по фото</h2>
+  <p class="lede">Сфотографируйтесь в образе. Стилист разберёт сочетание вещей и цветов, оценивается только одежда.</p>
+  <div class="inline">
+    <label class="file"><span>Выбрать фото</span><input type="file" id="sfile" accept="image/*" capture="environment"></label>
+    <label>Повод<input id="socc" placeholder="необязательно"></label>
+    <button class="btn" id="sgo">Оценить</button>
+  </div>
+  <img id="sprev" class="preview hide" alt="Фото для оценки">
+  <div class="err" id="styleErr" role="alert"></div><div id="sout"></div>
+</section>
+
+<section id="t" class="hide">
+  <h2>Что в тренде</h2>
+  <div class="inline">
+    <label>Поиск<input id="q" placeholder="джинсы, кроссовки, пальто"></label>
+    <button class="btn" id="go">Найти</button>
+  </div>
+  <p class="src" id="trSrc"></p><div class="err" id="trErr" role="alert"></div><div id="tr"></div>
+</section>
+
+<section id="b" class="hide">
+  <h2>Что докупить</h2>
+  <p class="lede">Подборка с учётом вашего гардероба и сезона: доступное, брендовое и дизайнерское.</p>
+  <h3 class="grp">К каким вещам</h3>
+  <div class="pickbar"><span id="pickSummary"></span><button class="link" id="pickAll">Выбрать все</button><button class="link" id="pickNone">Сбросить</button></div>
+  <div class="picker" id="picker"></div>
+  <h3 class="grp">Что подбирать</h3>
+  <div class="chips" id="chips" role="group" aria-label="Типы одежды"></div>
+  <p class="hint" id="chipHint"></p>
+  <button class="btn" id="rec">Подобрать покупки</button>
+  <div class="err" id="recErr" role="alert"></div><div id="recOut"></div>
+</section>
+<section id="p" class="hide">
+  <h2>Профиль</h2>
+  <p class="lede" id="pEmail"></p>
+
+  <h3 class="grp">Данные</h3>
+  <div class="inline pform">
+    <label>Имя<input id="pName" maxlength="60" autocomplete="name"></label>
+    <div><span class="lbl">Пол</span>
+      <div class="chips"><button type="button" class="chip" data-pg="female" aria-pressed="false">Женский</button><button type="button" class="chip" data-pg="male" aria-pressed="false">Мужской</button></div></div>
+    <button class="btn" id="pSave" type="button">Сохранить</button>
+  </div>
+  <div class="msg" id="pMsg" role="status"></div>
+
+  <h3 class="grp">Смена пароля</h3>
+  <div class="inline pform">
+    <label>Текущий пароль<input id="pwCur" type="password" autocomplete="current-password"></label>
+    <label>Новый пароль<input id="pwNew" type="password" autocomplete="new-password" minlength="8"></label>
+    <button class="btn" id="pwSave" type="button">Сменить</button>
+  </div>
+  <div class="msg" id="pwMsg" role="status"></div>
+  <p class="hint">После смены пароля вы останетесь в аккаунте здесь, а на других устройствах нужно будет войти заново.</p>
+
+  <h3 class="grp">Двухфакторная аутентификация</h3>
+  <p class="hint" id="tfStatus"></p>
+  <div id="tfOff" class="hide">
+    <button class="btn" id="tfStart" type="button">Включить 2FA</button>
+    <div id="tfSetup" class="hide">
+      <p class="hint">1. Откройте Google Authenticator, Microsoft Authenticator или аналог и отсканируйте QR-код. 2. Введите код из приложения.</p>
+      <img id="tfQr" alt="QR-код для приложения-аутентификатора" width="220" height="220">
+      <p class="hint">Не получается сканировать? Введите ключ вручную: <code id="tfSecret"></code></p>
+      <div class="inline pform">
+        <label>Код из приложения<input id="tfCode" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>
+        <button class="btn" id="tfEnable" type="button">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+  <div id="tfCodes" class="hide">
+    <p class="hint"><strong>Сохраните резервные коды.</strong> Каждый работает один раз и нужен, если пропадёт телефон. Больше они показаны не будут.</p>
+    <pre id="tfCodesList" class="codes"></pre>
+    <button class="btn" id="tfSaved" type="button">Я сохранил коды</button>
+  </div>
+  <div id="tfOn" class="hide">
+    <div class="inline pform">
+      <label>Пароль<input id="tfOffPw" type="password" autocomplete="current-password"></label>
+      <label>Код из приложения или резервный<input id="tfOffCode" maxlength="12" autocomplete="one-time-code"></label>
+      <button class="btn danger" id="tfDisable" type="button">Отключить 2FA</button>
+    </div>
+  </div>
+  <div class="msg" id="tfMsg" role="alert"></div>
+
+  <h3 class="grp">Удаление аккаунта</h3>
+  <p class="hint">Аккаунт и все ваши вещи будут удалены безвозвратно.</p>
+  <div class="inline pform">
+    <label>Пароль<input id="delPw" type="password" autocomplete="current-password"></label>
+    <label class="agree"><input type="checkbox" id="delOk"> Я понимаю, что это нельзя отменить</label>
+    <button class="btn danger" id="delAcc" type="button">Удалить аккаунт</button>
+  </div>
+  <div class="msg" id="delMsg" role="alert"></div>
+</section>
+</main>
+<script src="js/app.js"></script>
+</body></html>

@@ -1,0 +1,32 @@
+# Два контейнера: приложение (Express + React) и Caddy, который принимает трафик на 80/443
+# и сам получает и продлевает бесплатный HTTPS-сертификат Let's Encrypt.
+# База данных внешняя (Supabase), поэтому локального Postgres здесь нет.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env            # секреты лежат только на сервере, в образ не попадают
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    expose:
+      - "3000"                # наружу порт не публикуется: доступ только через Caddy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # сертификаты переживают перезапуск
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

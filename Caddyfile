@@ -1,0 +1,6 @@
+# SITE_ADDRESS задаётся в .env: домен (wardrobe.example.com) или <IP-с-дефисами>.sslip.io
+# Для локальной проверки по умолчанию localhost (Caddy выпустит локальный сертификат).
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+	reverse_proxy app:3000
+}
